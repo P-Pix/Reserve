@@ -6,7 +6,7 @@ Estimation de charge indicative pour un développeur solo à temps partiel. Les 
 |---|---|---:|---|
 | 0.1 | Socle technique, démo locale et dossier | Livré partiellement | Engine+API+SQLite testés, sources et réserves |
 | 0.2–0.3 | Moteur robuste et UX de scénarios | Livré partiellement | Oracle, stock terminal, offres par période, profilage initial ; UX navigateur à qualifier |
-| 0.4 | Auto-hébergement reproductible | 25–45 h | Compose PostgreSQL testé, migrations et sauvegarde/restauration, doc d'instance |
+| 0.4 | Auto-hébergement reproductible | Livré partiellement | Migrations, rôles, scripts, doc et tests fournis ; exécution PostgreSQL 17/Compose et restauration encore requises |
 | 0.5 | Comptes et multi-foyer | 50–80 h | Auth, isolation serveur, droits négatifs, export/suppression, secrets |
 | 0.6 | PWA et PC qualifiés | 30–55 h | Android/iOS + navigateur bureau, clavier, lecteur d'écran ; Qt compilé |
 | 0.7 | Pilote privé avec volontaires | 25–50 h | 5–10 tests consentis, résultats et retours, modèle de prix/stock révisé |

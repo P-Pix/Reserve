@@ -21,6 +21,8 @@
 **Go** : dossier + démo locale, jamais accès public.
 
 ## C2 — Auto-hébergement
+- [x] Scripts de migration 001/002, bootstrap de rôles, sonde de disponibilité, import SQLite, génération de secrets et suite PG/Compose livrés (preuves locales seulement).
+- [x] Non-régression locale V0.4 : 33 méthodes réussies, 5 méthodes PG non exécutées.
 - [ ] Build Docker vierge sur Linux ; attendre DB, app en non-root.
 - [ ] POST/GET/DELETE PostgreSQL et tests transactions, migration.
 - [ ] Secrets générés, DB non exposée, rôle DB minimal.

@@ -1,11 +1,12 @@
-# Single-user local evaluation. Not a public SaaS deployment.
+# Local-only evaluation. No public SaaS, no authentication yet.
+# Retains the V0.3 database/administrator name and volume for explicit upgrades.
 services:
   db:
     image: postgres:17-alpine
     environment:
       POSTGRES_DB: reserve
       POSTGRES_USER: reserve
-      POSTGRES_PASSWORD: ${RESERVE_DB_PASSWORD:?Set a local database password in .env}
+      POSTGRES_PASSWORD: ${RESERVE_DB_PASSWORD:?Set a database administrator password in .env}
     volumes:
       - reserve-db:/var/lib/postgresql/data
     healthcheck:
@@ -14,15 +15,51 @@ services:
       timeout: 5s
       retries: 10
     restart: unless-stopped
-  app:
+  bootstrap:
     build: .
     environment:
-      RESERVE_DATABASE_URL: postgresql://reserve:${RESERVE_DB_PASSWORD}@db:5432/reserve
-    ports:
-      - "127.0.0.1:8000:8000"
+      RESERVE_BOOTSTRAP_CONFIRM: dedicated-instance
+      RESERVE_PG_HOST: db
+      RESERVE_PG_DATABASE: reserve
+      RESERVE_PG_USER: reserve
+      RESERVE_PG_PASSWORD: ${RESERVE_DB_PASSWORD:?Set a database administrator password in .env}
+      RESERVE_OWNER_PASSWORD: ${RESERVE_OWNER_PASSWORD:?Set a migration password in .env}
+      RESERVE_APP_PASSWORD: ${RESERVE_APP_PASSWORD:?Set a runtime password in .env}
+    command: ["python", "-m", "server.bootstrap"]
     depends_on:
       db:
         condition: service_healthy
+    restart: "no"
+  migrate:
+    build: .
+    environment:
+      RESERVE_PG_HOST: db
+      RESERVE_PG_DATABASE: reserve
+      RESERVE_PG_USER: reserve_owner
+      RESERVE_PG_PASSWORD: ${RESERVE_OWNER_PASSWORD:?Set a migration password in .env}
+    command: ["python", "-m", "server.migrate"]
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+    restart: "no"
+  app:
+    build: .
+    environment:
+      RESERVE_PG_HOST: db
+      RESERVE_PG_DATABASE: reserve
+      RESERVE_PG_USER: reserve_app
+      RESERVE_PG_PASSWORD: ${RESERVE_APP_PASSWORD:?Set a runtime password in .env}
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/ready', timeout=5).close()"]
+      interval: 15s
+      timeout: 8s
+      retries: 5
+      start_period: 10s
     restart: unless-stopped
 volumes:
   reserve-db:

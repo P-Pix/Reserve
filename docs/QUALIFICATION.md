@@ -1,3 +1,29 @@
+# Qualification V0.4.0 — stockage et auto-hébergement (partielle)
+
+Référence : ZIP V0.3 intégral ; manifeste SHA-256 contrôlé avant extraction. 24 méthodes de test V0.3 exécutées avec succès avant modification (`TEST_BASELINE_V03_V04_LOG.txt`). Travail sur une copie isolée. Aucun serveur public, aucune donnée réelle. Moteur C++ et fichiers Web principaux identiques octet pour octet à V0.3 ; seul le cache du service worker est versionné.
+
+| Contrôle | Statut | Preuve / réserve |
+|---|---|---|
+| Compilation C++20 Makefile et CMake | VALIDÉ | TEST_V04_LOG.txt, BUILD_V04_LOG.txt |
+| Suite locale V0.4 | VALIDÉ | 38 méthodes recensées, 33 réussies, 5 ignorées (PG opt-in) ; aucun échec local |
+| Moteur et régression V0.3 | VALIDÉ | 150 instances oracle incluses dans les tests existants ; moteur inchangé |
+| SQLite, transactions, readiness et erreur 503 | VALIDÉ | test_storage.py et tests API ; panne simulée par suppression de table dans une DB jetable, reprise vérifiée |
+| Configuration et secrets | VALIDÉ localement | Validation de paramètres, secrets distincts, droits 0600, refus d'écrasement, politique de mot de passe |
+| Validation de métadonnées import SQLite | VALIDÉ localement | test_validate_sqlite_import_metadata ; transfert réel vers PG non exécuté |
+| PG-01 à PG-06 | BLOQUÉ | 5 méthodes d'intégration livrées ; PostgreSQL 17 et psycopg absents ; apt-get update sans accès réseau |
+| DC-01 | BLOQUÉ | Docker absent ; Compose et workflow YAML analysés syntaxiquement, pas exécutés |
+| Scripts sauvegarde/restauration | ANALYSÉ STATIQUEMENT | Syntaxe shell OK ; pas de dump/restauration réelle ni chiffrement qualifié |
+| OpenAPI | GÉNÉRÉ | docs/openapi-v1.json depuis FastAPI, nouvelle route additive /ready |
+| JS / Python / YAML | VALIDÉ syntaxiquement | BUILD_V04_LOG.txt ; validation YAML n'est pas validation Docker/GitHub |
+| Clients, navigateur, accessibilité et Qt6 | À VÉRIFIER | Pas de nouvelle exécution navigateur/Qt dans cette version |
+| Authentification, isolation foyers, TLS, déploiement public | NON RÉALISÉ | C3 reste bloquant ; C2 incomplet |
+
+**Avis :** incrément V0.4 livré pour qualification locale et en CI. Ne pas déclarer PostgreSQL/Compose opérationnels sans exécution des tests sur un cluster PostgreSQL 17 jetable. Ne pas migrer une instance contenant de vraies données à partir de cette seule qualification. Ne pas exposer l'API sur Internet. Voir V04_POSTGRESQL.md et SUITE.md.
+
+---
+
+Les résultats ci-dessous sont historiques, non reportés comme validations nouvelles.
+
 # Qualification V0.3.0
 
 Environnement : Linux-6.18.64-x86_64-with-glibc2.41, Python 3.13.5, FastAPI 0.128.2, Pydantic 2.13.5, SciPy 1.17.0. Tests sur une copie isolée du ZIP V0.2. Les documents et preuves antérieurs restent historiques.

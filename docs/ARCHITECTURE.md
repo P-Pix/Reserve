@@ -15,9 +15,13 @@ Web responsive       PWA Android/iOS       Qt6 desktop
 ```
 Une instance SaaS opérée par le projet et les instances auto-hébergées sont indépendantes. Pas de DB commune, synchronisation imposée, licence serveur ni appel IA obligatoire. Un utilisateur sélectionne l'URL de son instance, jamais automatiquement une autre. Le SaaS est un futur mode d'exploitation du même code ouvert.
 
-## V0.3 : contrat et calcul
+## V0.4 : PostgreSQL et déploiement local
 
-Le moteur accepte R1 et R2 ; l'API conserve `/api/v1` et ajoute les champs optionnels décrits dans [V03_ENGINE.md](V03_ENGINE.md). Une table de quantités optimales est construite par produit et période avant l'exploration des stocks. La persistance SQLite/PostgreSQL conserve le JSON fourni, avec les nouveaux champs seulement s'ils sont renseignés. Les dates ne déclenchent aucun traitement planifié. La topologie de déploiement ne change pas.
+Base dédiée PostgreSQL 17, schéma `reserve`, scripts 001/002 et registre version/hash. Le service bootstrap prépare les rôles distincts ; le service migrate possède le schéma ; `reserve_app` ne crée aucun objet et ne possède que SELECT/INSERT/DELETE des scénarios et SELECT du registre. Les volumes, secrets et coûts restent propres à l'opérateur. La table historique est déplacée sans réécriture ; import SQLite explicite. Voir [V04_POSTGRESQL.md](V04_POSTGRESQL.md). Implémentation fournie, qualification réelle PostgreSQL/Compose en attente. Aucun changement de modèle de calcul ou isolation multi-foyer à ce stade.
+
+## V0.3 : contrat et calcul (historique)
+
+Le moteur accepte R1 et R2 ; l'API conserve `/api/v1` et ajoute les champs optionnels décrits dans [V03_ENGINE.md](V03_ENGINE.md). Une table de quantités optimales est construite par produit et période avant l'exploration des stocks. La persistance SQLite/PostgreSQL conserve le JSON fourni, avec les nouveaux champs seulement s'ils sont renseignés. Les dates ne déclenchent aucun traitement planifié. À cette version, la topologie de déploiement ne changeait pas.
 
 ## V0.1 réellement fournie (historique)
 - Core C++20 sans bibliothèque tierce, CLI binaire `R1`.
@@ -45,12 +49,13 @@ OpenAPI via /docs en local (généré par FastAPI). /api/v1 :
 | Méthode | Route | Entrée | Résultat |
 |---|---|---|---|
 | GET | /health | — | état API (pas sonde de DB) |
+| GET | /ready | — | 200 stockage prêt, 503 sinon |
 | POST | /plan | Scenario JSON (voir examples/) | optimal/infeasible/limit + coût nullable, période bloquée, achats par index |
 | GET | /scenarios | — | liste max 100 |
 | POST | /scenarios | Scenario | 201 + UUID |
 | GET | /scenarios/{uuid} | — | scénario ou 404 |
 | DELETE | /scenarios/{uuid} | — | 204/404 |
-422 sur validation, 503 calculateur indisponible, 413 taille refusée. Contrat natif R1 : première ligne version, nb périodes, nb articles, cash initial ; crédits ; pour chaque article stock initial / capacité / nb lots, lignes quantité/prix puis demande(s). JSON de sortie sans noms ; correspondance par index. Protocole privé et borné.
+422 sur validation, 503 calculateur ou stockage indisponible, 413 taille refusée. Contrat natif R1 : première ligne version, nb périodes, nb articles, cash initial ; crédits ; pour chaque article stock initial / capacité / nb lots, lignes quantité/prix puis demande(s). JSON de sortie sans noms ; correspondance par index. Protocole privé et borné.
 
 ## Modèle de données cible (pas encore migré)
 household(id), user(id, auth subject), membership(household_id,user_id,role), product(household_id,id,unit), stock_event(household_id,product_id,quantity,date), offer(household_id,product_id,qty,price,validity), budget_event(household_id,amount,date), scenario(household_id,id,revision), plan_run(household_id,id,scenario_id,input_snapshot,result,engine_version), consent/preference et audit minimal. Toutes les contraintes et FK transverses portent household_id. Transactions et vérifications d'accès côté serveur ; éventuellement RLS en défense supplémentaire. Ne pas migrer des données privées dans la démo.

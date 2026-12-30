@@ -1,0 +1,63 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-dev.txt
+      - run: make test
+      - run: node --check web/app.js && node --check web/sw.js
+  postgres-integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: disposable-ci-password
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd 'pg_isready -U postgres'
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-dev.txt
+      - run: make test
+        env:
+          RESERVE_TEST_POSTGRES: '1'
+          RESERVE_TEST_ADMIN_URL: postgresql://postgres:disposable-ci-password@127.0.0.1:${{ job.services.postgres.ports[5432] }}/postgres
+          RESERVE_TEST_PG_CONTAINER: ${{ job.services.postgres.id }}
+  compose-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 scripts/init_env.py
+      - run: docker compose up -d --build
+      - run: python3 tests/compose_smoke.py
+      - run: test "$(docker compose exec -T app id -u)" = '10001'
+      - name: Confirm database has no published host port
+        run: |
+          test "$(docker inspect --format '{{json .HostConfig.PortBindings}}' "$(docker compose ps -q db)")" = '{}' || \
+          test "$(docker inspect --format '{{json .HostConfig.PortBindings}}' "$(docker compose ps -q db)")" = 'null'
+      - name: Backup smoke check
+        run: |
+          mkdir -m 700 backups
+          scripts/backup_postgres.sh backups/ci.dump
+          test -s backups/ci.dump
+      - if: always()
+        run: docker compose down -v

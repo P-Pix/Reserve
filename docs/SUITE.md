@@ -1,18 +1,18 @@
-# Reprise autonome — V0.4
+# Reprise autonome — V0.4 / V0.5
 
-Point de départ : ZIP intégral RÉSERVE V0.3.0. Préserver les données de démonstration, la charte et le code lisible. Lire README, PRODUCT, REQUIREMENTS, V03_ENGINE, ARCHITECTURE, ROADMAP, CHECKPOINTS et QUALIFICATION. Aucun service public, aucune donnée réelle sensible.
+Point de départ : ZIP intégral RÉSERVE V0.4.0 (fichiers du projet directement à la racine). Lire README, PRODUCT, REQUIREMENTS, V03_ENGINE, V04_POSTGRESQL, ARCHITECTURE, ROADMAP, CHECKPOINTS, SELF_HOSTING, QUALIFICATION. Conserver la charte, les sources et le style aéré. Aucun accès public ni donnée réelle sensible.
 
-## Prochain incrément : auto-hébergement
+## Réserves V0.4 à lever en priorité
 
-1. Reproduire les 24 tests, compiler le moteur C++20, valider le contrat R1/R2 et les 150 sous-cas oracle. Ne pas modifier les besoins pour rendre artificiellement un plan possible.
-2. Mettre en place les migrations PostgreSQL versionnées et transactionnelles à partir du schéma existant, SQLite restant réservé au démonstrateur. Tester base vierge, mise à niveau, rollback documenté et conservation des scénarios V0.1–V0.3. Utiliser une base dédiée par instance ; pas de serveur de données central imposé.
-3. Séparer rôle de migration et rôle d'exécution avec privilèges minimaux, secrets locaux, configuration validée, sonde de disponibilité. Ne pas exposer PostgreSQL sur l'hôte. Garder la boucle locale pour l'API non authentifiée.
-4. Ajouter une suite d'intégration PostgreSQL (CRUD, concurrence, transactions, migrations), automatiser les tests en CI avec service PostgreSQL. Exécuter un build Compose vierge si Docker disponible.
-5. Préparer et exécuter sauvegarde et restauration vers une instance de test indépendante ; vérifier l'intégrité, les procédures de rollback, les coûts supportés par l'opérateur. Aucun dump de données privées dans le ZIP.
-6. Si navigateur disponible, exécuter `tests/browser_smoke.py`, y compris prix datés, stock final, export, comparaison et largeurs. Vérifier clavier, zoom, focus et lecteurs d'écran. Si bloqué, consigner le motif sans simuler un succès.
-7. Évaluer des jeux plus grands et comparer au MILP ; profilage p95 et mémoire sur matériel représentatif. Ne pas transformer le solveur de recherche en dépendance obligatoire sans arbitrage.
-8. Actualiser les preuves, le manifeste, la feuille de route et la documentation ; livrer un ZIP intégral versionné.
+1. Vérifier le manifeste SHA-256 et reproduire les 33 tests locaux (dont la non-régression des 150 cas oracle). Ne jamais modifier les besoins pour rendre artificiellement un plan possible.
+2. Exécuter sur PostgreSQL 17 réel les cinq méthodes `tests/test_postgres.py` (base vierge, concurrente, historique, rollback, privilèges, import, restauration). Utiliser un cluster jetable sans rôles `reserve_owner`/`reserve_app` préexistants. Activer `RESERVE_TEST_POSTGRES=1`, fournir `RESERVE_TEST_ADMIN_URL`, et les outils pg_dump/pg_restore de la même version ou `RESERVE_TEST_PG_CONTAINER`. Ne pas utiliser une base existante. Les jobs `postgres-integration` et `compose-smoke` de GitHub Actions doivent être verts ; aucun résultat de CI obtenu ici.
+3. Tester le chemin de mise à niveau V0.3 Compose, et la restauration dans un deuxième **cluster** avec ses propres secrets ; vérifier exactitude des scénarios, propriétaires, ACL, RPO/RTO, et procédure de retour à V0.3. Valider chiffrement, rétention, coût énergétique et absence d'appel central. Ne pas retirer les réserves sans preuve.
+4. Qualifier Chromium/Firefox, clavier, zoom, lecteurs d'écran, et le client Qt6 si disponible. Les changements moteur V0.3 restent à profiler sur jeux plus larges ; ne pas modifier la dépendance au solveur sans arbitrage.
 
-## Après auto-hébergement
+## Incrément V0.5 : comptes et foyers
 
-V0.5 : comptes, sessions, isolation des foyers et sécurité. V0.6 : clients PWA et Qt6 qualifiés. V0.7 : pilote privé ; V0.8 : bêta SaaS. Pas de service exposé avant validation C3. Les numéros de version ont été décalés afin de terminer le moteur dans V0.3 ; les objectifs restent identiques. Les documents PDF V0.1 sont conservés à titre historique.
+Après validation C2 (ou sous forme d'un chantier isolé sans ouverture réseau) : définir le contrat d'authentification et d'appartenance, migrations additives pour users/households/memberships, isolation par foyer et FK composites, politique de sessions et protection CSRF, contrôle serveur de toutes les routes y compris export/suppression, reprise explicite des scénarios de démo sans attribution silencieuse, tests de refus et expiration, limites et diagnostics. Conserver la possibilité d'une installation personnelle sans compte central. Protéger les secrets, minimiser les données, tester les mises à niveau. Pas de SaaS public sans C3.
+
+## Livraison
+
+Mise à jour des preuves, changelog, OpenAPI, matrice checkpoints, SHA-256, et ZIP intégral versionné **sans dossier englobant** (`Makefile`, `README.md`, `engine/`, `server/`, `web/` à la racine). Exclure les secrets, bases réelles, dumps, caches et binaires de compilation. Préserver les PDF historiques V0.1. Distinguer preuves exécutées, analyse statique et blocages. Ne pas déclarer une qualification PostgreSQL, Docker, navigateur ou Qt si elle n'a pas été exécutée.

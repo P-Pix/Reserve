@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from .models import Scenario
 from .planning import EngineError, calculate
-from .storage import Store
+from .storage import Store, StorageUnavailable
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -23,7 +23,7 @@ def create_app(store=None):
         database.initialize()
         yield
 
-    app = FastAPI(title="Réserve - local prototype", version="0.3.0", lifespan=lifespan)
+    app = FastAPI(title="Réserve - local prototype", version="0.4.0", lifespan=lifespan)
 
     @app.middleware("http")
     async def local_headers(request: Request, call_next):
@@ -48,9 +48,22 @@ def create_app(store=None):
             response.headers["Cache-Control"] = "no-store"
         return response
 
+    @app.exception_handler(StorageUnavailable)
+    async def storage_unavailable(_request: Request, _error: StorageUnavailable):
+        return JSONResponse(
+            {"detail": "Base de données indisponible"},
+            status_code = 503,
+            headers = {"Cache-Control": "no-store"}
+        )
+
+    @app.get("/api/v1/ready", responses = {503: {"description": "Database unavailable"}})
+    def ready():
+        database.check_ready()
+        return {"status": "ready"}
+
     @app.get("/api/v1/health")
     def health():
-        return {"status": "ok", "version": "0.3.0", "mode": "local-demo"}
+        return {"status": "ok", "version": "0.4.0", "mode": "local-demo"}
 
     @app.post("/api/v1/plan")
     def plan(scenario: Scenario):

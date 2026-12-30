@@ -1,0 +1,14 @@
+.git
+.env
+.venv
+build
+data
+**/__pycache__
+presentation
+budget
+docs
+tests
+*.dump
+*.dump.sha256
+backups
+.env.*

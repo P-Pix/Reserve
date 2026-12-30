@@ -1,6 +1,6 @@
 # Sécurité, confidentialité et risques
 
-**V0.1 : démo locale sans login, sans isolation multi-foyer et sans promesse de conformité.** Interdiction de publier le service. Ne saisir que du fictif. La persistance n'est pas chiffrée par l'application.
+**V0.4 : démo locale sans login, sans isolation multi-foyer et sans promesse de conformité.** Interdiction de publier le service. Ne saisir que du fictif. La persistance n'est pas chiffrée par l'application.
 
 ## Menaces et mesures projetées
 | Menace | Mesure actuelle | Avant pilote distant |
@@ -9,9 +9,9 @@
 | Accès croisé / IDOR | Pas de multi-foyer | Tests négatifs API et DB, FK tenant, contrôle export |
 | Modification cross-origin | Contrôle d'origine rudimentaire | Sessions sécurisées et CSRF, politique CORS stricte |
 | DoS calcul | Taille déclarée 64 kB, limites moteur, 2 slots par processus, timeout | Limite réelle proxy/body, jobs cancellables, quotas, sandbox worker, mesure mémoire |
-| Injection SQL | Requêtes paramétrées | Audit migration, rôle moindre privilège |
+| Injection SQL | Requêtes paramétrées ; rôles SQL séparés et migrations fournis | Qualification réelle des privilèges et audit |
 | XSS | DOM textContent, pas de CDN | CSP, audit navigateur, test données malveillantes |
-| Perte de donnée | Stockage local, procédure proposée | Dump chiffré, copie hors site, exercice |
+| Perte de donnée | Stockage local, script dump sans écrasement et guide | Chiffrement, copie hors site, restauration qualifiée |
 | Mauvais prix/plan interprété comme garantie | Prix utilisateur, statut, besoins imposés | Explications et dates, tests terrain |
 | Fuite d'informations financières | Pas d'API bancaire ni logs métier | Minimiser, chiffrer transport, rétention et suppression |
 | Dépendances | Bornes de versions, CI proposée | Lockfiles, SBOM, scan, patch et release signée |

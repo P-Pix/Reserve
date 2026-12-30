@@ -2,7 +2,7 @@
 
 **Planifier les ressources du foyer, sans supposer que tout le budget est disponible aujourd'hui.**
 
-Version 0.3.0 (moteur et parcours de planification) — prototype local du 30 décembre 2026. Logiciel libre (AGPL-3.0-or-later proposé). Français pour les documents métier ; code et contrats en anglais.
+Version 0.4.0 (stockage et auto-hébergement, qualification partielle) — prototype local du 30 décembre 2026. Logiciel libre (AGPL-3.0-or-later proposé). Français pour les documents métier ; code et contrats en anglais.
 
 ## Démarrer en local (Linux, Python 3.12, g++ avec C++20)
 ```bash
@@ -16,27 +16,36 @@ make run
 Ouvrir http://127.0.0.1:8000. Le scénario de démonstration comporte quatre périodes et trois produits. Modifier les besoins, les stocks, les prix et les budgets ; calculer le plan et sauvegarder une copie. Le serveur stocke les scénarios dans `data/reserve.sqlite3` par défaut. Aucun compte externe requis. Les bibliothèques nécessaires doivent pouvoir être téléchargées lors de l'installation.
 
 **Attention : cette version est mono-installation, sans authentification ni isolation multi-foyer. Ne jamais l'exposer à Internet ni l'utiliser pour des données réelles sensibles.**  
-Le mode Compose fournit une base PostgreSQL propre à l'instance, mais n'a pas été exécuté dans l'environnement de création.
+Le mode Compose fournit une base PostgreSQL propre à l'instance, avec rôles distincts et migrations versionnées. Les tests PostgreSQL/Docker sont fournis, mais non exécutés dans cet environnement.
 
 ## Auto-héberger la démonstration avec Docker
 ```bash
-cp .env.example .env
-# Éditer .env : remplacer la valeur par un secret hexadécimal aléatoire.
-python3 -c 'import secrets; print(secrets.token_hex(24))'
+python3 scripts/init_env.py
 docker compose up -d --build
-docker compose logs -f app
+docker compose ps -a
+curl -f http://127.0.0.1:8000/api/v1/ready
 ```
-Le port est publié uniquement sur la boucle locale. Ne pas élargir le binding. L'instance PostgreSQL n'est pas publiée et son volume appartient à cet opérateur. Alternative : une base PostgreSQL dédiée existante via `RESERVE_DATABASE_URL`, avec son propre utilisateur et un accès limité ; ne pas réutiliser une base partagée sans isolation. URL-encoder les caractères spéciaux dans l'URL de connexion. Voir `docs/SELF_HOSTING.md`. Aucune télémétrie de projet ni facturation centrale.
+**Pour une installation V0.3 existante, ne pas recréer les secrets ni changer de volume : suivre le guide de migration et la sauvegarde préalable dans `docs/SELF_HOSTING.md`.** Le générateur refuse d'écraser `.env`. Le bootstrap prépare les rôles `reserve_owner` et `reserve_app` ; la migration doit réussir avant le lancement de l'API. La DB n'a pas de port publié et l'API est liée à la boucle locale. Une base dédiée externe est possible, via `RESERVE_DATABASE_URL` ou les paramètres `RESERVE_PG_*`. Voir `docs/V04_POSTGRESQL.md`. Aucun serveur central obligatoire ; l'opérateur paie et maintient son instance.
 
 ## Web, téléphone et PC
 - Web responsive : même application et même API.
-- Téléphone : PWA (manifest + service worker) installable dans les navigateurs compatibles ; en V0.3, le téléphone réel et l'installation ne sont pas qualifiés. Le calcul demande une connexion au serveur. Un accès distant sécurisé requiert les jalons sécurité.
+- Téléphone : PWA (manifest + service worker) installable dans les navigateurs compatibles ; en V0.4, le téléphone réel et l'installation ne sont pas qualifiés. Le calcul demande une connexion au serveur. Un accès distant sécurisé requiert les jalons sécurité.
 - PC : PWA dans un navigateur compatible ; source C++ Qt6 WebEngine en `desktop/` pour une fenêtre autonome connectée au serveur ; build et installateurs non qualifiés.
 
 ## Ce que calcule le moteur
 Le prix est en centimes entiers, les quantités en unités entières. Les crédits sont disponibles au début de la période ; les achats précèdent la consommation ; le stock ne peut être négatif ni dépasser sa capacité avant consommation. Le moteur minimise la dépense totale sur l'horizon parmi les solutions faisables dans le modèle déterministe. Il n'abaisse jamais les besoins saisis. Une limite de calcul donne un statut distinct de l'impossibilité. Aucun prix magasin en direct, aucune IA ni nutrition dans cette version.
 
-## Nouveautés V0.3
+## Nouveautés V0.4
+
+- Migrations SQL 001 et 002, registre SHA-256, transactions et verrou de migration ; reprise de la table PostgreSQL historique sans réécriture du JSON.
+- Séparation administrateur / propriétaire / rôle d'exécution ; aucun DDL PostgreSQL par l'API.
+- Sonde `/api/v1/ready`, erreurs de stockage HTTP 503 sans détails de connexion.
+- Générateur de secrets, import SQLite explicite (pas encore qualifié en PostgreSQL), guide de sauvegarde/restauration et intégration PostgreSQL/Compose en CI.
+- ZIP intégral avec `README.md`, `Makefile`, `engine/`, `server/`, `web/` directement à sa racine.
+
+33 tests locaux réussis ; 5 méthodes d'intégration PostgreSQL non exécutées. Voir `docs/QUALIFICATION.md`. Le moteur et les parcours Web V0.3 sont conservés.
+
+## Nouveautés V0.3 (historique)
 
 - Calendrier facultatif (dates civiles strictement croissantes) : les périodes restent des étapes ordonnées, sans consommation interpolée entre deux dates.
 - Prix et disponibilité par période : saisir un prix positif ou laisser vide pour interdire l'achat de ce conditionnement à cette période. Sans calendrier de prix, le prix habituel s'applique.

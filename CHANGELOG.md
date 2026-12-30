@@ -1,3 +1,12 @@
+# V0.4.0 — dedicated PostgreSQL deployment (partial)
+
+- Separate bootstrap, migration owner and restricted runtime credentials; local-only Compose topology.
+- Transactional migrations 001/002, migration checksums, preservation of legacy PostgreSQL payloads; explicit SQLite import.
+- Readiness probe and sanitized storage failures; generate local secrets without overwriting existing .env.
+- Backup script, upgrade and isolated restore instructions; PostgreSQL 17 and Compose CI jobs.
+- 33 local tests passed, 5 real PostgreSQL integration methods skipped (environment lacks driver/server/Docker). No public deployment.
+- Complete release archive with project files at the ZIP root.
+
 # V0.3.0 — extended planning model
 
 - Optional per-period pack prices and unavailability, minimum final stock and calendar dates.

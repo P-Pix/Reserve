@@ -1,0 +1,32 @@
+mkdir -p build
+g++ -std=c++20 -O2 -Wall -Wextra -Wpedantic -Werror -Iengine/include engine/src/main.cpp engine/src/planner.cpp -o build/reserve-engine
+python3 -m unittest discover -s tests -v
+test_create_read_list_delete_persistence (test_api.ApiTests.test_create_read_list_delete_persistence) ... ok
+test_cross_origin_post_rejected (test_api.ApiTests.test_cross_origin_post_rejected) ... ok
+test_dated_scenario_roundtrip (test_api.ApiTests.test_dated_scenario_roundtrip) ... ok
+test_health_static_shell_and_plan (test_api.ApiTests.test_health_static_shell_and_plan) ... ok
+test_invalid_dates_and_schedules (test_api.ApiTests.test_invalid_dates_and_schedules) ... ok
+test_reject_unknown_and_negative_values (test_api.ApiTests.test_reject_unknown_and_negative_values) ... ok
+test_reject_wrong_period_count (test_api.ApiTests.test_reject_wrong_period_count) ... ok
+test_all_packs_unavailable (test_planner.PlannerTests.test_all_packs_unavailable) ... ok
+test_bad_native_input (test_planner.PlannerTests.test_bad_native_input) ... ok
+test_bulk_when_affordable (test_planner.PlannerTests.test_bulk_when_affordable) ... ok
+test_complexity_limit_is_not_infeasibility (test_planner.PlannerTests.test_complexity_limit_is_not_infeasibility) ... ok
+test_credit_not_spent_early (test_planner.PlannerTests.test_credit_not_spent_early) ... ok
+test_example (test_planner.PlannerTests.test_example) ... ok
+test_final_stock_changes_optimum (test_planner.PlannerTests.test_final_stock_changes_optimum) ... ok
+test_final_stock_impossible (test_planner.PlannerTests.test_final_stock_impossible) ... ok
+test_infeasible_without_reducing_need (test_planner.PlannerTests.test_infeasible_without_reducing_need) ... ok
+test_native_r1_compatibility (test_planner.PlannerTests.test_native_r1_compatibility) ... ok
+test_no_demand (test_planner.PlannerTests.test_no_demand) ... ok
+test_promotion_cannot_use_future_credit (test_planner.PlannerTests.test_promotion_cannot_use_future_credit) ... ok
+test_promotion_example (test_planner.PlannerTests.test_promotion_example) ... ok
+test_promotions_and_unavailability (test_planner.PlannerTests.test_promotions_and_unavailability) ... ok
+test_random_dated_prices_and_final_stock_against_oracle (test_planner.PlannerTests.test_random_dated_prices_and_final_stock_against_oracle) ... ok
+test_small_random_models_against_oracle (test_planner.PlannerTests.test_small_random_models_against_oracle) ... ok
+test_three_and_four_products_against_oracle (test_planner.PlannerTests.test_three_and_four_products_against_oracle) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.841s
+
+OK
