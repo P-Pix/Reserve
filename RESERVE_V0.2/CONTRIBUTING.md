@@ -1,2 +1,0 @@
-# Contributing to Réserve
-Open a descriptive issue for a bug or proposal. Use synthetic data only. Keep C++ headers declaration-focused, logic in .cpp, clear names, bounded resource use. Write tests for every business rule, update README/docs and changelog, run make test and node --check web/app.js. Never commit secrets, databases or personal records. Before contributions are accepted, confirm project's license and authorship policy. Security issues: see SECURITY.md.

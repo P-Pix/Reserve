@@ -1,6 +1,0 @@
-cmake_minimum_required(VERSION 3.21)
-project(ReserveDesktop VERSION 0.1.0 LANGUAGES CXX)
-find_package(Qt6 REQUIRED COMPONENTS Widgets WebEngineWidgets)
-add_executable(reserve-desktop main.cpp)
-target_compile_features(reserve-desktop PRIVATE cxx_std_20)
-target_link_libraries(reserve-desktop PRIVATE Qt6::Widgets Qt6::WebEngineWidgets)

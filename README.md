@@ -2,7 +2,7 @@
 
 **Planifier les ressources du foyer, sans supposer que tout le budget est disponible aujourd'hui.**
 
-Version 0.1.0 — prototype local du 30 décembre 2026. Logiciel libre (AGPL-3.0-or-later proposé). Français pour les documents métier ; code et contrats en anglais.
+Version 0.2.0 (increment partiel) — prototype local du 30 décembre 2026. Logiciel libre (AGPL-3.0-or-later proposé). Français pour les documents métier ; code et contrats en anglais.
 
 ## Démarrer en local (Linux, Python 3.12, g++ avec C++20)
 ```bash

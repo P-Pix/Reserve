@@ -1,7 +1,0 @@
-cmake_minimum_required(VERSION 3.16)
-project(ReserveEngine VERSION 0.1.0 LANGUAGES CXX)
-add_library(reserve_planner src/planner.cpp)
-target_include_directories(reserve_planner PUBLIC include)
-target_compile_features(reserve_planner PUBLIC cxx_std_20)
-add_executable(reserve-engine src/main.cpp)
-target_link_libraries(reserve-engine PRIVATE reserve_planner)
