@@ -1,0 +1,8 @@
+.env
+.venv/
+build/
+data/
+__pycache__/
+*.pyc
+*.sqlite3
+desktop/build/

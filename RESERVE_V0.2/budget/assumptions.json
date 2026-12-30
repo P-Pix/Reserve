@@ -1,0 +1,18 @@
+{
+  "currency": "EUR",
+  "basis": "Estimates of cash outlays, TTC where relevant, no quote",
+  "energy": {"average_watts": 15, "hours_per_day": 24, "days_per_month": 30, "eur_per_kwh": 0.25},
+  "scenarios": [
+    {"name": "POC auto-hébergé sur matériel existant", "energy": true,
+      "initial": {"Achat matériel (déjà disponible)": 0, "Licence": 0},
+      "monthly": {"Hébergement": 0, "Base dédiée locale": 0, "Sauvegarde sur support existant": 0, "Internet (abonnement existant)": 0}},
+    {"name": "Pilote SaaS privé", "energy": false,
+      "initial": {"Tests et supports utilisateurs": 50, "Accessibilité et outillage": 50, "Formalités et revue initiale (provision)": 100, "Communication / recrutement": 50, "Imprévus": 100},
+      "monthly": {"VPS avec base colocalisée": 12, "Sauvegarde externe": 5, "Nom de domaine (15 €/an proratisé)": 1.25, "E-mails transactionnels": 3, "Supervision gratuite": 0, "Marge": 5}},
+    {"name": "Bêta SaaS gérée", "energy": false,
+      "initial": {"Revue sécurité externe (provision, devis indispensable)": 500, "Formalités / accompagnement juridique (provision)": 250, "Tests terrain et accessibilité": 100, "Communication": 100, "Imprévus": 250},
+      "monthly": {"Calcul et serveur": 30, "Base et stockage additionnels": 15, "Sauvegardes": 15, "E-mails": 5, "Nom de domaine (15 €/an proratisé)": 1.25, "Supervision": 10, "Marge": 15}}
+  ],
+  "developer": {"remaining_hours_low": 225, "remaining_hours_high": 395, "illustrative_hour_value": 30},
+  "illustrative_net_contribution_per_month": 2.2
+}
