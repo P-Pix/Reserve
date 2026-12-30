@@ -36,3 +36,19 @@ Ne pas valider une fonction future sur un simple écran.
 
 ## Environnements cibles
 Linux serveur en priorité. PostgreSQL 17 proposé pour le package Compose (non qualifié ici). Web navigateurs récents ; mobile iOS/Android via PWA ; desktop Windows/macOS/Linux via PWA ou Qt6. Les trois clients doivent utiliser la même API/version et le même moteur. Ne pas maintenir trois bases de données clientes ; les données demeurent dans l'instance choisie.
+
+
+## Différentiel de recette V0.3 (preuves récentes)
+
+| ID | Extension / preuve | Statut |
+|---|---|---|
+| F01 | Dates civiles facultatives et strictement croissantes ; test_invalid_dates_and_schedules | V API, P UI |
+| F03/F09 | Prix et indisponibilité par période, oracle daté ; catalogue externe et sources de prix non réalisés | P |
+| F02 | Stock minimum final, test_final_stock_changes_optimum et test_final_stock_impossible | V moteur/API, P UI |
+| F04/F05 | 150 instances exhaustives au total, 5 comparaisons MILP, limite distincte | V sur jeux exécutés |
+| F07 | Conservation des JSON anciens et étendus ; test_dated_scenario_roundtrip | V SQLite, P global |
+| F08 | Dates, besoins et stocks comparés, écart simulé, stock final différent signalé | A code, navigateur bloqué |
+| F11 | Export du plan côté client (source seulement), pas d'export complet du foyer ni réimport validé | P |
+| N12 | Profilage indicatif 3/6/14 périodes, pas de p95 sur un jeu représentatif | P |
+
+Aucune promotion n'est récupérée automatiquement. Aucun changement de statut pour C2 à C6 sans preuve nouvelle. Les anciennes matrices sont historiques.

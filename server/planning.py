@@ -17,13 +17,26 @@ class EngineError(RuntimeError):
 
 def serialize(scenario: Scenario) -> str:
     lines = [
-        f"R1 {len(scenario.credits_cents)} {len(scenario.items)} {scenario.initial_cash_cents}",
+        f"R2 {len(scenario.credits_cents)} {len(scenario.items)} {scenario.initial_cash_cents}",
         " ".join(map(str, scenario.credits_cents)),
     ]
+
     for item in scenario.items:
-        lines.append(f"{item.initial_stock} {item.capacity} {len(item.packs)}")
-        lines.extend(f"{p.quantity} {p.price_cents}" for p in item.packs)
+        lines.append(
+            f"{item.initial_stock} {item.capacity} {len(item.packs)} {item.minimum_final_stock}"
+        )
+
+        for pack in item.packs:
+            prices = pack.period_prices_cents
+
+            if prices is None:
+                prices = [pack.price_cents] * len(scenario.credits_cents)
+
+            schedule = " ".join(str(price or 0) for price in prices)
+            lines.append(f"{pack.quantity} {pack.price_cents} {schedule}")
+
         lines.append(" ".join(map(str, item.demand)))
+
     return "\n".join(lines) + "\n"
 
 

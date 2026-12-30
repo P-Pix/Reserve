@@ -15,7 +15,11 @@ Web responsive       PWA Android/iOS       Qt6 desktop
 ```
 Une instance SaaS opérée par le projet et les instances auto-hébergées sont indépendantes. Pas de DB commune, synchronisation imposée, licence serveur ni appel IA obligatoire. Un utilisateur sélectionne l'URL de son instance, jamais automatiquement une autre. Le SaaS est un futur mode d'exploitation du même code ouvert.
 
-## V0.1 réellement fournie
+## V0.3 : contrat et calcul
+
+Le moteur accepte R1 et R2 ; l'API conserve `/api/v1` et ajoute les champs optionnels décrits dans [V03_ENGINE.md](V03_ENGINE.md). Une table de quantités optimales est construite par produit et période avant l'exploration des stocks. La persistance SQLite/PostgreSQL conserve le JSON fourni, avec les nouveaux champs seulement s'ils sont renseignés. Les dates ne déclenchent aucun traitement planifié. La topologie de déploiement ne change pas.
+
+## V0.1 réellement fournie (historique)
 - Core C++20 sans bibliothèque tierce, CLI binaire `R1`.
 - API Python 3.12, FastAPI + Pydantic, subprocess sans shell, timeout 8 s, 2 calculs simultanés par processus.
 - SQLite locale, même interface de persistance avec PostgreSQL via psycopg conditionnel. Table unique `reserve_scenario_v1`: id UUID texte, nom, JSON texte, date UTC. Pas de mise à jour ni multi-tenancy.
@@ -23,7 +27,7 @@ Une instance SaaS opérée par le projet et les instances auto-hébergées sont 
 - Enveloppe Qt6 C++ WebEngine optionnelle. Pas de binaire desktop distribué.
 - Docker/Compose fournis, PostgreSQL volume à l'opérateur (non exécutés ici).
 
-## Algorithme
+## Algorithme initial (voir V03_ENGINE.md pour les extensions)
 Pour p périodes, i articles, k conditionnements :
 - Cumulative cash A(t) = initial + somme des crédits jusqu'à t.
 - Achat x(i,k,t) entier >=0 ; coût = somme prix(i,k) × x(i,k,t).

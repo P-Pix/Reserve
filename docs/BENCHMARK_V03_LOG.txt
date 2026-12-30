@@ -1,0 +1,17 @@
+Median subprocess wall time, includes startup. No production latency guarantee.
+periods=3, capacity=6, dated=False: V0.3 optimal, cost=775, 2.76 ms
+  V0.2 optimal, cost=775, 2.44 ms
+  SciPy MILP optimal, cost=775, 14.88 ms
+periods=6, capacity=6, dated=False: V0.3 optimal, cost=1875, 3.45 ms
+  V0.2 optimal, cost=1875, 3.83 ms
+  SciPy MILP optimal, cost=1875, 9.01 ms
+periods=14, capacity=6, dated=False: V0.3 optimal, cost=4575, 6.74 ms
+  V0.2 optimal, cost=4575, 8.53 ms
+  SciPy MILP optimal, cost=4575, 34.13 ms
+periods=6, capacity=12, dated=False: V0.3 optimal, cost=1875, 5.50 ms
+  V0.2 optimal, cost=1875, 7.28 ms
+  SciPy MILP optimal, cost=1875, 4.47 ms
+periods=6, capacity=6, dated=True: V0.3 optimal, cost=1675, 3.91 ms
+  SciPy MILP optimal, cost=1675, 3.76 ms
+V0.2 14 periods, peak RSS (KiB), single sample: 1792
+V0.3 14 periods, peak RSS (KiB), single sample: 1792

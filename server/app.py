@@ -23,7 +23,7 @@ def create_app(store=None):
         database.initialize()
         yield
 
-    app = FastAPI(title="Réserve - local prototype", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="Réserve - local prototype", version="0.3.0", lifespan=lifespan)
 
     @app.middleware("http")
     async def local_headers(request: Request, call_next):
@@ -50,7 +50,7 @@ def create_app(store=None):
 
     @app.get("/api/v1/health")
     def health():
-        return {"status": "ok", "version": "0.1.0", "mode": "local-demo"}
+        return {"status": "ok", "version": "0.3.0", "mode": "local-demo"}
 
     @app.post("/api/v1/plan")
     def plan(scenario: Scenario):
@@ -66,7 +66,7 @@ def create_app(store=None):
     @app.post("/api/v1/scenarios", status_code=201)
     def save_scenario(scenario: Scenario):
         scenario_id = str(uuid4())
-        database.save(scenario_id, scenario.name, scenario.model_dump(),
+        database.save(scenario_id, scenario.name, scenario.model_dump(exclude_unset=True),
                       datetime.now(timezone.utc).isoformat())
         return {"id": scenario_id}
 

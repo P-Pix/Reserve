@@ -2,8 +2,9 @@
 
 #include <algorithm>
 #include <cstddef>
-#include <functional>
+#include <optional>
 #include <map>
+#include <memory>
 #include <utility>
 
 namespace reserve {
@@ -13,9 +14,14 @@ constexpr std::size_t MAX_STATES = 25'000;
 constexpr std::size_t MAX_STEPS = 1'000'000;
 constexpr Money MAX_MONEY = 1'000'000;
 
+struct Trace {
+    Period period;
+    std::shared_ptr<const Trace> previous;
+};
+
 struct State {
     Money spent;
-    std::vector<Period> history;
+    std::shared_ptr<const Trace> trace;
 };
 
 struct Choice {
@@ -24,49 +30,78 @@ struct Choice {
     std::vector<int> counts;
 };
 
-// For this stock and period, enumerate each reachable closing stock at
-// its cheapest price. Buying more than capacity permits is impossible.
-std::vector<Choice> choices(const Item& item, int stock, int demand,
-                            Money budget, std::size_t& steps, bool& limited) {
-    std::map<int, Choice> cheapest;
-    std::vector<int> counts(item.packs.size(), 0);
+// For each possible total quantity, keep the cheapest combination of packs.
+// This table depends on the item and period, not on the household state.
+using QuantityTable = std::vector<std::optional<Choice>>;
 
-    const auto visit = [&](auto&& self, std::size_t i, int quantity,
-                           Money cost) -> void {
-        if (limited) {
-            return;
+QuantityTable build_quantity_table(const Item& item, std::size_t period) {
+    QuantityTable table(item.capacity + 1);
+    table[0] = Choice{0, 0, std::vector<int>(item.packs.size(), 0)};
+
+    for (int quantity = 1; quantity <= item.capacity; ++quantity) {
+        for (std::size_t i = 0; i < item.packs.size(); ++i) {
+            const Pack& pack = item.packs[i];
+            const Money price = pack.period_prices.empty()
+                ? pack.price
+                : pack.period_prices[period];
+
+            // Zero in the native R2 schedule means unavailable.
+            if (price == 0 || quantity < pack.quantity) {
+                continue;
+            }
+
+            const auto& previous = table[quantity - pack.quantity];
+
+            if (!previous) {
+                continue;
+            }
+
+            const Money cost = previous->cost + price;
+
+            if (table[quantity] && table[quantity]->cost <= cost) {
+                continue;
+            }
+
+            Choice choice = *previous;
+            choice.cost = cost;
+            ++choice.counts[i];
+            table[quantity] = std::move(choice);
         }
+    }
+
+    return table;
+}
+
+std::vector<Choice> choices(
+    const Item& item,
+    const QuantityTable& table,
+    int stock,
+    std::size_t period,
+    bool last_period,
+    Money budget,
+    std::size_t& steps,
+    bool& limited
+) {
+    std::vector<Choice> result;
+    const int minimum = last_period ? item.minimum_final_stock : 0;
+    const int demand = item.demand[period];
+    const int first = std::max(0, demand + minimum - stock);
+
+    for (int quantity = first; quantity <= item.capacity - stock; ++quantity) {
         if (++steps > MAX_STEPS) {
             limited = true;
-            return;
+            break;
         }
-        if (i == item.packs.size()) {
-            const int closing = stock + quantity - demand;
-            if (closing < 0) {
-                return;
-            }
-            auto it = cheapest.find(closing);
-            if (it == cheapest.end() || cost < it->second.cost) {
-                cheapest.insert_or_assign(closing, Choice{closing, cost, counts});
-            }
-            return;
-        }
-        const Pack& pack = item.packs[i];
-        const int max_by_space = (item.capacity - stock - quantity) / pack.quantity;
-        const Money max_by_cash = (budget - cost) / pack.price;
-        const int max_count = static_cast<int>(std::min<Money>(max_by_space, max_by_cash));
-        for (int count = 0; count <= max_count && !limited; ++count) {
-            counts[i] = count;
-            self(self, i + 1, quantity + count * pack.quantity, cost + count * pack.price);
-        }
-    };
-    visit(visit, 0, 0, 0);
 
-    std::vector<Choice> result;
-    for (auto& [closing, choice] : cheapest) {
-        (void)closing;
+        if (!table[quantity] || table[quantity]->cost > budget) {
+            continue;
+        }
+
+        Choice choice = *table[quantity];
+        choice.stock = stock + quantity - demand;
         result.push_back(std::move(choice));
     }
+
     return result;
 }
 
@@ -85,7 +120,8 @@ bool valid(const Scenario& scenario) {
     }
     for (const Item& item : scenario.items) {
         if (item.capacity < 1 || item.capacity > 60 || item.initial_stock < 0 ||
-            item.initial_stock > item.capacity || item.packs.empty() ||
+            item.initial_stock > item.capacity || item.minimum_final_stock < 0 ||
+            item.minimum_final_stock > item.capacity || item.packs.empty() ||
             item.packs.size() > 3 || item.demand.size() != scenario.credits.size()) {
             return false;
         }
@@ -93,6 +129,16 @@ bool valid(const Scenario& scenario) {
             if (pack.quantity < 1 || pack.quantity > item.capacity ||
                 pack.price < 1 || pack.price > MAX_MONEY) {
                 return false;
+            }
+
+            if (!pack.period_prices.empty() && pack.period_prices.size() != scenario.credits.size()) {
+                return false;
+            }
+
+            for (Money price : pack.period_prices) {
+                if (price < 0 || price > MAX_MONEY) {
+                    return false;
+                }
             }
         }
         for (int demand : item.demand) {
@@ -122,13 +168,27 @@ Result solve(const Scenario& scenario) {
     for (std::size_t p = 0; p < scenario.credits.size(); ++p) {
         available += scenario.credits[p];
         std::map<std::vector<int>, State> next;
+        std::vector<QuantityTable> tables;
+        const bool last_period = p + 1 == scenario.credits.size();
+
+        for (const Item& item : scenario.items) {
+            tables.push_back(build_quantity_table(item, p));
+        }
+
         for (const auto& [stock, state] : states) {
             const Money budget = available - state.spent;
             std::vector<std::vector<Choice>> options;
             for (std::size_t i = 0; i < scenario.items.size(); ++i) {
-                options.push_back(choices(scenario.items[i], stock[i],
-                                         scenario.items[i].demand[p], budget,
-                                         steps, limited));
+                options.push_back(choices(
+                    scenario.items[i],
+                    tables[i],
+                    stock[i],
+                    p,
+                    last_period,
+                    budget,
+                    steps,
+                    limited
+                ));
                 if (limited) {
                     break;
                 }
@@ -157,9 +217,12 @@ Result solve(const Scenario& scenario) {
                         limited = true;
                         return;
                     }
-                    auto history = state.history;
-                    history.push_back(Period{cost, available - spent, purchases, closing});
-                    next.insert_or_assign(closing, State{spent, std::move(history)});
+                    auto trace = std::make_shared<Trace>(Trace{
+                        Period{cost, available - spent, purchases, closing},
+                        state.trace
+                    });
+
+                    next.insert_or_assign(closing, State{spent, std::move(trace)});
                     return;
                 }
                 for (const Choice& choice : options[i]) {
@@ -186,7 +249,15 @@ Result solve(const Scenario& scenario) {
 
     const auto best = std::min_element(states.begin(), states.end(),
         [](const auto& a, const auto& b) { return a.second.spent < b.second.spent; });
-    return {Status::optimal, best->second.spent, 0, best->second.history};
+    std::vector<Period> history;
+
+    for (auto trace = best->second.trace; trace; trace = trace->previous) {
+        history.push_back(trace->period);
+    }
+
+    std::reverse(history.begin(), history.end());
+
+    return {Status::optimal, best->second.spent, 0, std::move(history)};
 }
 
 } // namespace reserve

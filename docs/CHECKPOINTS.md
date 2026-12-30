@@ -15,7 +15,9 @@
 - [x] API / persistance SQLite et validations.
 - [x] Source Web/PWA et JS syntaxiquement contrôlée.
 - [ ] Vérifier écran et parcours navigateur réel (environnement sans exécutable Chromium).
-- [ ] Réviser modèle de coût/fin de stock et limites de complexité.
+- [x] Stock minimum final et disponibilité/prix par période : tests V0.3, oracle et MILP sur jeux bornés.
+- [x] Profilage exploratoire 3/6/14 périodes : voir BENCHMARK_V03_LOG.txt ; aucune garantie générale.
+- [ ] Qualifier les limites sur des scénarios réalistes plus larges, et parcours Web de comparaison/export. Les limites de complexité restent présentes.
 **Go** : dossier + démo locale, jamais accès public.
 
 ## C2 — Auto-hébergement

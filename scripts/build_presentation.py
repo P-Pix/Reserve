@@ -9,76 +9,30 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.platypus import Paragraph
 from xml.sax.saxutils import escape
 
-ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "presentation"
-FONT = Path("/usr/share/fonts/truetype/dejavu")
-
+ROOT=Path(__file__).resolve().parents[1]
+OUT=ROOT/"presentation"
+FONT=Path("/usr/share/fonts/truetype/dejavu")
 for name,file in [("D","DejaVuSans.ttf"),("DB","DejaVuSans-Bold.ttf")]:
     pdfmetrics.registerFont(TTFont(name,str(FONT/file)))
-
-W, H = A4
-
-GREEN = "#183c34"
-DARK = "#183129"
-MUTE = "#536761"
-PALE = "#edf4e9"
-LIME = "#d5e8b8"
-CREAM = "#f7f8f3"
-GOLD = "#805a2b"
-LINE = "#d7e3d8"
-
-def col(v):
-    return HexColor(v)
-
-def rect(c, x, y, w, h, fill, stroke = None, r = 0):
-    c.setFillColor(col(fill))
-    c.setStrokeColor(col(stroke or fill))
-
-    if r:
-        c.roundRect(
-            x,
-            y,
-            w,
-            h,
-            r,
-            fill = 1,
-            stroke = int(stroke is not None)
-        )
-    else:
-        c.rect(
-            x,
-            y,
-            w,
-            h,
-            fill = 1,
-            stroke = int(stroke is not None)
-        )
-
-def para(c, txt, x, top, width, size = 11, leading = None, color = DARK, bold = False):
-    style = ParagraphStyle(
-        "p",
-        fontName = "DB" if bold else "D",
-        fontSize = size,
-        leading = leading or size*1.35,
-        textColor = col(color),
-        spaceAfter = 0
-        )
-    p = Paragraph(escape(txt).replace("\n","<br/>"), style)
-    _ , h = p.wrap(width,1000)
-    p.drawOn(c, x, top-h)
-    return top-h
-
-def title(c, number, kicker, heading, sub = None):
-    rect(c, 0, 0, W, H, CREAM)
-    rect(c, 0, H - 15, W, 15, GREEN)
-    para(c, "RÉSERVE", 42, H - 38, 250, 11, color = GREEN, bold = True)
-    para(c, kicker.upper(), 42, H - 73, 510, 9, color = MUTE, bold = True)
-    y = para(c, heading, 42, H - 96, W - 84, 25, 30, color = GREEN, bold = True)
-    if sub:
-        y = para(c, sub, 42, y - 13, W - 84, 11, 15, color = MUTE)
-    footer(c, number)
-    return y - 23
-
+W,H=A4
+GREEN="#183c34"; DARK="#183129"; MUTE="#536761"; PALE="#edf4e9"; LIME="#d5e8b8"; CREAM="#f7f8f3"; GOLD="#805a2b"; LINE="#d7e3d8"
+def col(v): return HexColor(v)
+def rect(c,x,y,w,h,fill,stroke=None,r=0):
+    c.setFillColor(col(fill));c.setStrokeColor(col(stroke or fill))
+    if r:c.roundRect(x,y,w,h,r,fill=1,stroke=int(stroke is not None))
+    else:c.rect(x,y,w,h,fill=1,stroke=int(stroke is not None))
+def para(c,txt,x,top,width,size=11,leading=None,color=DARK,bold=False):
+    style=ParagraphStyle("p",fontName="DB" if bold else "D",fontSize=size,leading=leading or size*1.35,textColor=col(color),spaceAfter=0)
+    p=Paragraph(escape(txt).replace("\n","<br/>"),style);_,h=p.wrap(width,1000);p.drawOn(c,x,top-h);return top-h
+def title(c,number,kicker,heading,sub=None):
+    rect(c,0,0,W,H,CREAM)
+    rect(c,0,H-15,W,15,GREEN)
+    para(c,"RÉSERVE",42,H-38,250,11,color=GREEN,bold=True)
+    para(c,kicker.upper(),42,H-73,510,9,color=MUTE,bold=True)
+    y=para(c,heading,42,H-96,W-84,25,30,color=GREEN,bold=True)
+    if sub:y=para(c,sub,42,y-13,W-84,11,15,color=MUTE)
+    footer(c,number)
+    return y-23
 def footer(c,n):
     c.setStrokeColor(col(LINE));c.line(42,43,W-42,43)
     para(c,"RÉSERVE  /  Dossier de travail  /  30 décembre 2026",42,33,460,8,color=MUTE)

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Réserve - local prototype",
-    "version": "0.1.0"
+    "version": "0.3.0"
   },
   "paths": {
     "/api/v1/health": {
@@ -218,6 +218,13 @@
             "minimum": 1.0,
             "title": "Capacity"
           },
+          "minimum_final_stock": {
+            "type": "integer",
+            "maximum": 60.0,
+            "minimum": 0.0,
+            "title": "Minimum Final Stock",
+            "default": 0
+          },
           "demand": {
             "items": {
               "type": "integer",
@@ -264,6 +271,31 @@
             "maximum": 1000000.0,
             "minimum": 1.0,
             "title": "Price Cents"
+          },
+          "period_prices_cents": {
+            "anyOf": [
+              {
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "maximum": 1000000.0,
+                      "minimum": 1.0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "array",
+                "maxItems": 14,
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Prices Cents"
           }
         },
         "additionalProperties": false,
@@ -298,6 +330,22 @@
             "maxItems": 14,
             "minItems": 1,
             "title": "Credits Cents"
+          },
+          "period_dates": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 14,
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Dates"
           },
           "items": {
             "items": {

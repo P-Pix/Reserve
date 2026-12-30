@@ -1,3 +1,13 @@
+# V0.3.0 — extended planning model
+
+- Optional per-period pack prices and unavailability, minimum final stock and calendar dates.
+- Native R2 protocol with R1 compatibility; additive v1 JSON inputs, preserved SQLite payloads.
+- Quantity dynamic programming per item/period, avoiding repeated pack enumeration.
+- Reworked readable web editor, dated results, comparison safeguards and promotion example.
+- 24 automated tests; 150 exhaustive oracle cases; five independent MILP benchmark comparisons.
+- Native CMake and UBSan checks completed; browser navigation blocked and Qt6 unavailable.
+- PostgreSQL/Compose migrations and restore remain the next increment; local demo only.
+
 # V0.2.0 — partial increment
 
 - Shared immutable trajectory backpointers in C++.

@@ -11,9 +11,9 @@
   <script defer src="/app.js"></script>
 </head>
 <body>
-  <header class="topbar"><div class="brand"><span class="mark" aria-hidden="true">R</span><strong>réserve<span>.</span></strong></div><span class="version">Prototype local · 0.1</span></header>
+  <header class="topbar"><div class="brand"><span class="mark" aria-hidden="true">R</span><strong>réserve<span>.</span></strong></div><span class="version">Prototype local · 0.3</span></header>
   <main>
-    <div class="intro"><div><p class="eyebrow">Mon foyer</p><h1>Planifier mes achats</h1><p>Anticipez vos besoins et vérifiez que vos achats restent dans le budget disponible à chaque période.</p></div><button id="example" class="secondary">Charger l'exemple</button></div>
+    <div class="intro"><div><p class="eyebrow">Mon foyer</p><h1>Planifier mes achats</h1><p>Anticipez vos besoins et vérifiez que vos achats restent dans le budget disponible à chaque période.</p></div><div class="example-actions"><button id="example" class="secondary">Charger l'exemple</button><button id="promotion-example" class="secondary">Exemple avec promotion</button></div></div>
     <div class="notice">Les prix et besoins sont saisis par vos soins. Réserve ne réduit jamais vos quantités requises. Données de démonstration uniquement : cette version n'est pas sécurisée pour un accès public.</div>
     <div class="workspace">
       <section class="card">
@@ -25,14 +25,20 @@
         <p>Enregistrement sur ce serveur.</p><div id="saved"></div>
       </section>
       <section class="card wide">
-        <div class="section-head"><h2>2. Produits et besoins</h2><button id="add-item" class="secondary">+ Produit</button></div>
-        <p>Une unité entière par produit (rouleau, lavage, portion de 100 ml…). Les achats arrivent avant la consommation de chaque période.</p>
+        <div class="section-head"><h2>2. Produits et besoins</h2><button id="add-item" class="secondary" disabled>+ Produit</button></div>
+        <p>Une unité entière par produit (rouleau, lavage, portion de 100 ml…). Les achats arrivent avant la consommation de chaque période. Le stock minimum final permet de conserver une réserve après le dernier besoin.</p>
         <div id="items"></div>
       </section>
-      <div class="actions wide"><button id="save" class="secondary">Enregistrer une copie</button><button id="calculate" class="primary">Calculer mon plan</button></div>
+      <div class="actions wide"><button id="save" class="secondary" disabled>Enregistrer une copie</button><button id="calculate" class="primary" disabled>Calculer mon plan</button></div>
       <p id="status" role="status" aria-live="polite" class="wide"></p>
       <section class="card wide" id="results" aria-labelledby="results-title" hidden>
-        <h2 id="results-title">3. Plan d'achat</h2><div id="summary"></div><div id="periods"></div>
+        <h2 id="results-title">3. Plan d'achat</h2><div id="summary"></div>
+        <div class="actions">
+          <button id="reference" class="secondary" disabled>Garder comme référence</button>
+          <button id="export" class="secondary" disabled>Exporter le plan JSON</button>
+        </div>
+        <div id="comparison" class="comparison" hidden></div>
+        <div id="periods"></div>
       </section>
     </div>
   </main>

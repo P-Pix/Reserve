@@ -2,7 +2,7 @@
 
 **Planifier les ressources du foyer, sans supposer que tout le budget est disponible aujourd'hui.**
 
-Version 0.2.0 (increment partiel) — prototype local du 30 décembre 2026. Logiciel libre (AGPL-3.0-or-later proposé). Français pour les documents métier ; code et contrats en anglais.
+Version 0.3.0 (moteur et parcours de planification) — prototype local du 30 décembre 2026. Logiciel libre (AGPL-3.0-or-later proposé). Français pour les documents métier ; code et contrats en anglais.
 
 ## Démarrer en local (Linux, Python 3.12, g++ avec C++20)
 ```bash
@@ -30,11 +30,22 @@ Le port est publié uniquement sur la boucle locale. Ne pas élargir le binding.
 
 ## Web, téléphone et PC
 - Web responsive : même application et même API.
-- Téléphone : PWA (manifest + service worker) installable dans les navigateurs compatibles ; en V0.1, le téléphone réel et l'installation ne sont pas qualifiés. Le calcul demande une connexion au serveur. Un accès distant sécurisé requiert les jalons sécurité.
+- Téléphone : PWA (manifest + service worker) installable dans les navigateurs compatibles ; en V0.3, le téléphone réel et l'installation ne sont pas qualifiés. Le calcul demande une connexion au serveur. Un accès distant sécurisé requiert les jalons sécurité.
 - PC : PWA dans un navigateur compatible ; source C++ Qt6 WebEngine en `desktop/` pour une fenêtre autonome connectée au serveur ; build et installateurs non qualifiés.
 
 ## Ce que calcule le moteur
 Le prix est en centimes entiers, les quantités en unités entières. Les crédits sont disponibles au début de la période ; les achats précèdent la consommation ; le stock ne peut être négatif ni dépasser sa capacité avant consommation. Le moteur minimise la dépense totale sur l'horizon parmi les solutions faisables dans le modèle déterministe. Il n'abaisse jamais les besoins saisis. Une limite de calcul donne un statut distinct de l'impossibilité. Aucun prix magasin en direct, aucune IA ni nutrition dans cette version.
+
+## Nouveautés V0.3
+
+- Calendrier facultatif (dates civiles strictement croissantes) : les périodes restent des étapes ordonnées, sans consommation interpolée entre deux dates.
+- Prix et disponibilité par période : saisir un prix positif ou laisser vide pour interdire l'achat de ce conditionnement à cette période. Sans calendrier de prix, le prix habituel s'applique.
+- Stock minimum après la dernière consommation : contrainte supplémentaire, jamais une diminution des besoins.
+- Le bouton « Exemple avec promotion » charge un cas reproductible à 4,50 € avec deux unités de réserve finale. Prix fictifs.
+- Le moteur calcule les combinaisons de lots les moins coûteuses par quantité une seule fois par produit et période. R1 est toujours accepté ; l'API envoie R2. Les anciens scénarios JSON restent lisibles.
+- Comparaison de plans à calendrier, besoins et stocks comparables ; les écarts sont simulés, pas des économies observées.
+
+Voir `docs/V03_ENGINE.md` pour le contrat et `docs/QUALIFICATION.md` pour les résultats. Les PDF du dossier de lancement restent des documents historiques V0.1 ; leurs jalons ne constituent pas une qualification actuelle.
 
 ## Lire dans l'ordre
 - `presentation/01_Dossier_de_lancement.pdf` — synthèse

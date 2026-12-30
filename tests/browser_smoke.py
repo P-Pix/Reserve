@@ -45,7 +45,26 @@ with tempfile.TemporaryDirectory() as temp:
                 page.get_by_role("button",name="Calculer mon plan").click()
                 page.get_by_text("Calcul terminé.",exact=True).wait_for()
                 assert "Aucun plan réalisable" in page.locator("#summary").inner_text()
-                assert not js_errors,js_errors
+                page.get_by_role("button", name="Exemple avec promotion").click()
+                page.get_by_text("Exemple promotion chargé.", exact=True).wait_for()
+                page.get_by_role("button", name="Calculer mon plan").click()
+                page.get_by_text("Calcul terminé.", exact=True).wait_for()
+                assert "4,50" in page.locator("#summary").inner_text()
+                assert "04/01/2027" in page.locator("#periods").inner_text()
+                page.get_by_role("button", name="Garder comme référence").click()
+                assert "Écart de coût simulé" in page.locator("#comparison").inner_text()
+                with page.expect_download() as download:
+                    page.get_by_role("button", name="Exporter le plan JSON").click()
+                assert download.value.suggested_filename == "reserve-plan.json"
+                page.get_by_label("Stock minimum final").fill("0")
+                assert page.locator("#results").is_hidden()
+                page.get_by_role("button", name="Calculer mon plan").click()
+                page.get_by_text("Calcul terminé.", exact=True).wait_for()
+                assert "2,50" in page.locator("#summary").inner_text()
+                assert "Comparaison impossible" in page.locator("#comparison").inner_text()
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                page.screenshot(path=f"/tmp/reserve-promotion-{width}.png", full_page=True)
+                assert not js_errors, js_errors
                 page.close()
             browser.close()
         print("PASS Chromium desktop 1280x900 et mobile simulé 390x844 : calcul, sauvegarde, chargement, impossibilité, largeur, erreurs JS.")

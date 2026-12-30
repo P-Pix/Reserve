@@ -10,11 +10,13 @@ using Money = std::int64_t;
 struct Pack {
     int quantity;
     Money price;
+    std::vector<Money> period_prices;
 };
 
 struct Item {
     int initial_stock;
     int capacity;
+    int minimum_final_stock = 0;
     std::vector<Pack> packs;
     std::vector<int> demand;
 };

@@ -10,7 +10,7 @@ bool read_scenario(reserve::Scenario& scenario) {
     int periods = 0;
     int items = 0;
     if (!(std::cin >> version >> periods >> items >> scenario.initial_cash) ||
-        version != "R1" || periods < 1 || periods > 14 || items < 1 || items > 6) {
+        (version != "R1" && version != "R2") || periods < 1 || periods > 14 || items < 1 || items > 6) {
         return false;
     }
     scenario.credits.resize(periods);
@@ -26,10 +26,24 @@ bool read_scenario(reserve::Scenario& scenario) {
             count < 1 || count > 3) {
             return false;
         }
+        if (version == "R2" && !(std::cin >> item.minimum_final_stock)) {
+            return false;
+        }
+
         item.packs.resize(count);
         for (auto& pack : item.packs) {
             if (!(std::cin >> pack.quantity >> pack.price)) {
                 return false;
+            }
+
+            if (version == "R2") {
+                pack.period_prices.resize(periods);
+
+                for (auto& price : pack.period_prices) {
+                    if (!(std::cin >> price)) {
+                        return false;
+                    }
+                }
             }
         }
         item.demand.resize(periods);
